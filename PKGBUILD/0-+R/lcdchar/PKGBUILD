@@ -1,0 +1,25 @@
+# Maintainer: rAudio
+pkgname=lcdchar
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Character LCD daemon for rAudio"
+arch=('aarch64' 'armv7h' 'armv6h')
+license=('MIT')
+depends=('gcc-libs')
+makedepends=('gcc' 'make')
+source=('lcdchar.cpp'
+        'Makefile'
+        'lcdchar.service')
+sha256sums=('SKIP'
+            'SKIP'
+            'SKIP')
+
+build() {
+    cd "$srcdir"
+    make
+}
+
+package() {
+    cd "$srcdir"
+    make DESTDIR="$pkgdir" PREFIX=/usr install
+}

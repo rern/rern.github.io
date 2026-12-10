@@ -1,0 +1,12 @@
+[Unit]
+Description=rAudio Character LCD Daemon
+After=mpd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/lcdchar
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
