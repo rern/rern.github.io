@@ -18,8 +18,6 @@ hfsprogs                : libbsd
 matchbox-window-manager : $matchbox
 mediamtx                : go
 mpd_oled                : alsa-lib fftw i2c-tools
-python-rpi-gpio         : python-distribute python-setuptools
-python-rplcd            : python-setuptools
 python-smbus2           : python-setuptools
 snapcast                : boost cmake
 status                  :"
