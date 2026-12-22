@@ -3,24 +3,17 @@
 START=$( date +%s )
 dir_base=$PWD
 
-matchbox="\
-dbus-glib glib2-devel gnome-common gobject-introspection gtk-doc intltool \
-libjpeg libmatchbox libpng libsm libxcursor libxext \
-pango polkit startup-notification xsettings-client"
-
 list="\
-alsaequal               : caps ladspa
-bluealsa                : bluez bluez-libs bluez-utils glib2-devel libfdk-aac python-docutils sbc
-camilladsp              :
-dab-scanner             : cmake rtl-sdr
-fakepkg                 : gzip
-hfsprogs                : libbsd
-matchbox-window-manager : $matchbox
-mediamtx                : go
-mpd_oled                : alsa-lib fftw i2c-tools
-python-smbus2           : python-setuptools
-snapcast                : boost cmake
-status                  :"
+alsaequal     : caps ladspa
+bluealsa      : bluez bluez-libs bluez-utils glib2-devel libfdk-aac python-docutils sbc
+camilladsp    :
+dab-scanner   : cmake rtl-sdr
+fakepkg       : gzip
+mediamtx      : go
+mpd_oled      : alsa-lib fftw i2c-tools
+python-smbus2 : python-setuptools
+snapcast      : boost cmake
+status        :"
 list_menu=$( awk '{print $1}' <<< $list )
 #........................
 package=$( dialog.menu Package "$list_menu" )
@@ -61,7 +54,6 @@ buildPackage() {
 			;;
    		* )
 			curl -sL https://aur.archlinux.org/cgit/aur.git/snapshot/$name.tar.gz | bsdtar xf -
-			[[ $name == libmatchbox ]] && sed -i 's/libjpeg>=7/libjpeg/' PKGBUILD
 			;;
 	esac
 	chown -R alarm:alarm $name
@@ -92,10 +84,6 @@ buildPackage() {
 	mv -f $name*.xz $dir_base
 }
 
-if [[ $pkg_name == matchbox-window-manager ]]; then
-	buildPackage -i gconf
-	buildPackage -i libmatchbox
-fi
 buildPackage $pkg_name
 [[ -e $file_swap ]] && swapoff $file_swap && rm $file_swap
 cd $dir_base
