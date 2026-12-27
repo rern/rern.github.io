@@ -14,7 +14,7 @@ install=$pkgname.install
 
 _fw_url="https://raw.githubusercontent.com/raspberrypi/firmware/master/boot"
 source=(
-  "linux::git+https://github.com/raspberrypi/linux.git#branch=rpi-6.18.y"
+  "linux-rpi-6.18.y.tar.gz::https://github.com/raspberrypi/linux/archive/refs/heads/rpi-6.18.y.tar.gz"
   "$_fw_url/bootcode.bin"
   "$_fw_url/start.elf"
   "$_fw_url/start_cd.elf"
@@ -31,25 +31,24 @@ _make_args=(
 )
 
 pkgver() {
-  cd linux
+  cd linux-rpi-6.18.y
   make -s "${_make_args[@]}" kernelversion
 }
 
 prepare() {
-  cd linux
+  cd linux-rpi-6.18.y
   make "${_make_args[@]}" bcmrpi_defconfig
 
-  # Match Arch Linux ARM naming & enable ntfs3/hfsplus
-  ./scripts/config --set-str LOCALVERSION "-${pkgrel}-rpi-legacy-ARCH"
+  # Clean version string & enable ntfs3/hfsplus modules
   ./scripts/config --disable LOCALVERSION_AUTO
+  ./scripts/config --set-str LOCALVERSION "-${pkgrel}-rpi-legacy-ARCH"
   ./scripts/config --module NTFS3_FS
   ./scripts/config --module HFSPLUS_FS
-  ./scripts/config --enable MODULE_COMPRESS_GZIP
   make "${_make_args[@]}" olddefconfig
 }
 
 build() {
-  cd linux
+  cd linux-rpi-6.18.y
   make "${_make_args[@]}" -j"$(nproc)" zImage modules dtbs
 }
 
@@ -57,7 +56,7 @@ package() {
   # Install bootloader firmware
   install -Dm644 "$srcdir"/{bootcode.bin,start.elf,start_cd.elf,start_x.elf,fixup.dat,fixup_cd.dat,fixup_x.dat} -t "$pkgdir/boot/"
 
-  cd linux
+  cd linux-rpi-6.18.y
   local kernver
   kernver=$(make -s "${_make_args[@]}" kernelrelease)
 
@@ -70,9 +69,9 @@ package() {
   # Install modules into /usr/lib/modules
   make "${_make_args[@]}" INSTALL_MOD_PATH="$pkgdir/usr" DEPMOD=/doesnt/exist modules_install
 
-  # Remove host build symlinks pointing to your Manjaro PC
+  # Remove host build symlinks
   rm -f "$pkgdir/usr/lib/modules/$kernver"/{source,build}
 
-  # Inject exact kernver into the .install script for depmod on the Pi
+  # Inject exact kernver into .install for depmod on the Pi
   sed -i "s/^_kernver=.*/_kernver='$kernver'/" "$startdir/$pkgname.install"
 }
