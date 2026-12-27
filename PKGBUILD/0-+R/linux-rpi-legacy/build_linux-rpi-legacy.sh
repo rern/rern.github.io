@@ -5,6 +5,9 @@ TOOLCHAIN_VER="15.3.rel2"
 TOOLCHAIN_DIR="/opt/arm-gnu-toolchain-${TOOLCHAIN_VER}-x86_64-arm-none-linux-gnueabihf"
 WORKDIR="$HOME/rpi-kernel-pkg"
 
+# build packages
+pacman -Sy --needed base-devel bc bison flex dtc git openssl pahole
+
 # 1. Install toolchain if missing
 if [[ ! -d "$TOOLCHAIN_DIR" ]]; then
   echo "==> Downloading Arm GNU Toolchain ${TOOLCHAIN_VER}..."
