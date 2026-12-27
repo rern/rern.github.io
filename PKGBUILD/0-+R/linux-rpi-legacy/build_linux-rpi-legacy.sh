@@ -6,7 +6,12 @@ TOOLCHAIN_DIR="/opt/arm-gnu-toolchain-${TOOLCHAIN_VER}-x86_64-arm-none-linux-gnu
 WORKDIR="$HOME/rpi-kernel-pkg"
 
 # build packages
-pacman -Sy --needed base-devel bc bison flex dtc git openssl pahole
+pkgs='base-devel bc bison flex dtc git openssl pahole'
+if ! pacman -Q $pkgs &> /dev/null; then
+	echo Packages needed: $pkgs
+	exit
+#------------------------------------------------------------------------
+fi
 
 # 1. Install toolchain if missing
 if [[ ! -d "$TOOLCHAIN_DIR" ]]; then
