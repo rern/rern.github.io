@@ -7,8 +7,14 @@ WORKDIR="$HOME/rpi-kernel-pkg"
 
 # build packages
 pkgs='base-devel bc bison flex dtc git openssl pahole'
-if ! pacman -Q $pkgs &> /dev/null; then
-	echo Packages needed: $pkgs
+pacman -Q $pkgs &> /dev/null && INSTALLED=1
+if [[ $USER == root ]]; then
+	[[ ! $INSTALLED ]] && pacman -Sy --needed --noconfirm $pkgs
+	echo Run again as normal user, not root.
+	exit
+#------------------------------------------------------------------------
+elif [[ ! $INSTALLED ]]; then
+	echo Packages needed: pacman -Sy --needed $pkgs
 	exit
 #------------------------------------------------------------------------
 fi
